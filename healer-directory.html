@@ -31,7 +31,7 @@ body {
 }
 
 /* ================================
-   EMAIL GATE OVERLAY
+   EMAIL GATE OVERLAY (HighLevel form)
 ================================ */
 #email-gate-overlay {
   position: fixed;
@@ -48,17 +48,17 @@ body {
   display: none;
 }
 
-#email-gate-form {
+#email-gate-card {
   background: #ffffff;
   border-radius: 24px;
   padding: 40px 36px;
-  max-width: 440px;
+  max-width: 500px;
   width: 100%;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
   text-align: center;
 }
 
-#email-gate-form h2 {
+#email-gate-card h2 {
   font-family: 'Solen', serif;
   font-weight: 700;
   font-size: 24px;
@@ -66,80 +66,27 @@ body {
   color: #111827;
 }
 
-#email-gate-form .gate-subtitle {
+#email-gate-card .gate-subtitle {
   font-family: 'Solen', sans-serif;
   font-weight: 300;
   font-size: 15px;
   color: #6b7280;
-  margin: 0 0 28px;
+  margin: 0 0 24px;
   line-height: 1.5;
 }
 
-#email-gate-form .gate-field {
-  text-align: left;
-  margin-bottom: 16px;
-}
-
-#email-gate-form .gate-field label {
-  font-family: 'Solen', sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  display: block;
-  margin-bottom: 6px;
-  color: #374151;
-}
-
-#email-gate-form .gate-field input {
-  font-family: 'Solen', sans-serif;
-  font-weight: 300;
+/* Constrain the HighLevel iframe inside the card */
+#email-gate-card .hl-form-wrapper {
   width: 100%;
-  height: 46px;
-  padding: 0 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 12px;
-  font-size: 14px;
-  box-sizing: border-box;
-  transition: border-color 0.2s;
+  min-height: 300px;
 }
 
-#email-gate-form .gate-field input:focus {
-  outline: none;
-  border-color: #f36870;
-}
-
-#email-gate-form .gate-error {
-  color: #dc2626;
-  font-size: 13px;
-  margin-top: 4px;
-  display: none;
-}
-
-#email-gate-form .gate-submit {
-  font-family: 'Solen', sans-serif;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.6px;
-  background: #f36870;
-  color: #fff;
+#email-gate-card .hl-form-wrapper iframe {
+  width: 100%;
   border: none;
-  border-radius: 999px;
-  padding: 14px 32px;
-  cursor: pointer;
-  width: 100%;
-  margin-top: 8px;
-  transition: background 0.2s;
 }
 
-#email-gate-form .gate-submit:hover {
-  background: #e55960;
-}
-
-#email-gate-form .gate-submit:disabled {
-  background: #d1d5db;
-  cursor: not-allowed;
-}
-
-#email-gate-form .gate-privacy {
+#email-gate-card .gate-privacy {
   font-size: 12px;
   color: #9ca3af;
   margin-top: 14px;
@@ -327,45 +274,52 @@ body {
     grid-template-columns: 1fr;
   }
 
-  #email-gate-form {
+  #email-gate-card {
     padding: 28px 20px;
   }
 }
 
 </style>
 
-<!-- ============ EMAIL GATE OVERLAY ============ -->
+<!-- ============ EMAIL GATE OVERLAY (HighLevel native form) ============ -->
 <div id="email-gate-overlay">
-  <div id="email-gate-form">
+  <div id="email-gate-card">
     <h2>Welcome to the HALO Directory</h2>
     <p class="gate-subtitle">
       Enter your info below to unlock access to our full practitioner directory.
     </p>
 
-    <div class="gate-field">
-      <label for="gate-first-name">First Name <span style="color:#dc2626;">*</span></label>
-      <input type="text" id="gate-first-name" placeholder="Jane" required>
+    <!-- HighLevel Embedded Form
+         ─────────────────────────────────────────────
+         SETUP:
+         1. In HighLevel go to Sites → Forms → Create/Edit a form
+         2. Add the fields you want (Email is required, plus Name, Phone, etc.)
+         3. Click "Integrate Form" → "Embed" and copy ONLY the form ID
+         4. Replace YOUR_FORM_ID below (both in the iframe src and the
+            data attributes) with your actual form ID
+         5. Replace YOUR_LOCATION_DOMAIN with your HighLevel location
+            domain (e.g. "link.yourdomain.com" or "link.msgsndr.com")
+    -->
+    <div class="hl-form-wrapper">
+      <iframe
+        src="https://YOUR_LOCATION_DOMAIN/widget/form/YOUR_FORM_ID"
+        id="inline-YOUR_FORM_ID"
+        data-layout="{'id':'INLINE'}"
+        data-trigger-type="alwaysShow"
+        data-trigger-value=""
+        data-activation-type="alwaysActivated"
+        data-activation-value=""
+        data-deactivation-type="neverDeactivate"
+        data-deactivation-value=""
+        data-form-name="HALO Directory Access"
+        data-height="400"
+        data-layout-iframe-id="inline-YOUR_FORM_ID"
+        data-form-id="YOUR_FORM_ID"
+        title="HALO Directory Access"
+        style="width:100%;height:400px;border:none;">
+      </iframe>
+      <script src="https://YOUR_LOCATION_DOMAIN/js/form_embed.js"></script>
     </div>
-
-    <div class="gate-field">
-      <label for="gate-last-name">Last Name</label>
-      <input type="text" id="gate-last-name" placeholder="Doe">
-    </div>
-
-    <div class="gate-field">
-      <label for="gate-email">Email Address <span style="color:#dc2626;">*</span></label>
-      <input type="email" id="gate-email" placeholder="jane@example.com" required>
-      <div class="gate-error" id="gate-email-error">Please enter a valid email address.</div>
-    </div>
-
-    <div class="gate-field">
-      <label for="gate-phone">Phone <span style="font-weight:300;color:#9ca3af;">(optional)</span></label>
-      <input type="tel" id="gate-phone" placeholder="(555) 123-4567">
-    </div>
-
-    <button class="gate-submit" id="gate-submit-btn" onclick="submitEmailGate()">
-      Unlock the Directory
-    </button>
 
     <p class="gate-privacy">
       We respect your privacy. Your information is used only to connect you with practitioners.
@@ -425,13 +379,6 @@ body {
 (function () {
   "use strict";
 
-  /* =======================================================
-     CONFIGURATION — Update this with your HighLevel webhook
-     ======================================================= */
-  var HIGHLEVEL_WEBHOOK_URL = "YOUR_HIGHLEVEL_WEBHOOK_URL_HERE";
-  // Example: "https://services.leadconnectorhq.com/hooks/xxxxxxx"
-  // Create this in HighLevel → Automations → Workflows → Add Trigger → Webhook
-
   /* =========================================
      PRACTITIONER DATA
      ========================================= */
@@ -449,7 +396,7 @@ body {
   ];
 
   /* =========================================
-     EMAIL GATE LOGIC
+     EMAIL GATE — HighLevel form listener
      ========================================= */
   var STORAGE_KEY = "halo_directory_access";
 
@@ -482,64 +429,47 @@ body {
     }
   }
 
-  function validateEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  }
+  /*
+   * Listen for HighLevel form submission.
+   * When a HighLevel embedded form is submitted, form_embed.js posts
+   * a message to the parent window. We detect that message and unlock
+   * the directory.
+   *
+   * Known HighLevel postMessage patterns:
+   *   - { type: "form:submit", ... }
+   *   - { formId: "...", ... }
+   *   - A string containing "form_submitted" or the form ID
+   *
+   * The listener below handles all of these variants.
+   */
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
 
-  window.submitEmailGate = function () {
-    var firstName = document.getElementById("gate-first-name").value.trim();
-    var lastName = document.getElementById("gate-last-name").value.trim();
-    var email = document.getElementById("gate-email").value.trim();
-    var phone = document.getElementById("gate-phone").value.trim();
-    var errorEl = document.getElementById("gate-email-error");
-    var submitBtn = document.getElementById("gate-submit-btn");
+    var d = event.data;
+    var isFormSubmit = false;
 
-    /* Validate required fields */
-    if (!firstName) {
-      document.getElementById("gate-first-name").focus();
-      return;
+    if (typeof d === "object") {
+      /* HighLevel typically sends { type: "form:submit" } or similar */
+      if (d.type && typeof d.type === "string" && d.type.toLowerCase().indexOf("form") !== -1 && d.type.toLowerCase().indexOf("submit") !== -1) {
+        isFormSubmit = true;
+      }
+      /* Some versions just include a formId key */
+      if (d.formId || d.form_id || d.formSubmitted) {
+        isFormSubmit = true;
+      }
     }
 
-    if (!email || !validateEmail(email)) {
-      errorEl.style.display = "block";
-      document.getElementById("gate-email").focus();
-      return;
+    if (typeof d === "string") {
+      var lower = d.toLowerCase();
+      if (lower.indexOf("form_submitted") !== -1 || lower.indexOf("form:submit") !== -1) {
+        isFormSubmit = true;
+      }
     }
-    errorEl.style.display = "none";
 
-    /* Disable button while submitting */
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Submitting…";
-
-    /* Build payload for HighLevel webhook */
-    var payload = {
-      firstName: firstName,
-      lastName: lastName,
-      email: email,
-      phone: phone,
-      source: "HALO Healer Directory",
-      tags: ["directory-user"]
-    };
-
-    /* Send to HighLevel webhook */
-    if (HIGHLEVEL_WEBHOOK_URL && HIGHLEVEL_WEBHOOK_URL !== "YOUR_HIGHLEVEL_WEBHOOK_URL_HERE") {
-      fetch(HIGHLEVEL_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      })
-      .then(function () { unlockGate(); })
-      .catch(function () {
-        /* If the webhook fails, still grant access so the user isn't blocked */
-        console.warn("HighLevel webhook failed — granting access anyway.");
-        unlockGate();
-      });
-    } else {
-      /* No webhook configured — log to console and grant access */
-      console.log("Email gate submission (no webhook configured):", payload);
+    if (isFormSubmit) {
       unlockGate();
     }
-  };
+  });
 
   /* =========================================
      HAVERSINE DISTANCE
@@ -561,7 +491,12 @@ body {
     return fetch("https://nominatim.openstreetmap.org/search?format=json&countrycodes=us&postalcode=" + encodeURIComponent(zip), {
       headers: { "User-Agent": "HALOHealerDirectory/1.0" }
     })
-    .then(function (res) { return res.json(); })
+    .then(function (res) {
+      if (!res.ok) {
+        throw new Error("Nominatim responded with status " + res.status);
+      }
+      return res.json();
+    })
     .then(function (data) {
       if (!data || !data[0]) return null;
       return { lat: +data[0].lat, lng: +data[0].lon };
@@ -595,7 +530,7 @@ body {
     }
 
     /* Show loading state */
-    resultsEl.innerHTML = "<p style='opacity:0.6;'>Searching…</p>";
+    resultsEl.innerHTML = "<p style='opacity:0.6;'>Searching&hellip;</p>";
 
     var searchAfterCoords = function (userCoords) {
       var matches = practitioners.filter(function (p) {
@@ -616,8 +551,9 @@ body {
           return;
         }
         searchAfterCoords(coords);
-      }).catch(function () {
-        resultsEl.innerHTML = "<p>Geocoding service unavailable. Please try again later.</p>";
+      }).catch(function (err) {
+        console.error("ZIP lookup failed:", err);
+        resultsEl.innerHTML = "<p>Unable to look up that ZIP code. The geocoding service may be temporarily unavailable. Please try again in a moment.</p>";
       });
     } else {
       searchAfterCoords(null);
