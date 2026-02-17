@@ -31,35 +31,30 @@ body {
 }
 
 /* ================================
-   EMAIL GATE OVERLAY (HighLevel form)
+   EMAIL GATE OVERLAY
+   VISIBLE by default — JS hides it
+   for returning users only.
 ================================ */
 #email-gate-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.55);
-  display: none;            /* hidden until JS decides to show it */
+  display: flex;                       /* VISIBLE from first paint */
   align-items: center;
   justify-content: center;
   z-index: 9999;
   padding: 20px;
 }
 
-#email-gate-overlay.hidden {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-}
-
-/* After the fade finishes, fully remove from layout */
-#email-gate-overlay.gone {
-  display: none;
+#email-gate-overlay.dismissed {
+  display: none !important;
 }
 
 #email-gate-card {
   background: #ffffff;
   border-radius: 24px;
   padding: 40px 36px;
-  max-width: 500px;
+  max-width: 460px;
   width: 100%;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
   text-align: center;
@@ -82,21 +77,63 @@ body {
   line-height: 1.5;
 }
 
-/* Constrain the HighLevel iframe inside the card */
-#email-gate-card .hl-form-wrapper {
-  width: 100%;
-  min-height: 300px;
+#gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-#email-gate-card .hl-form-wrapper iframe {
+#gate-form input {
+  font-family: 'Solen', sans-serif;
+  font-weight: 300;
+  height: 50px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid #d1d5db;
+  font-size: 15px;
   width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+#gate-form input:focus {
+  border-color: #f36870;
+}
+
+#gate-form button {
+  font-family: 'Solen', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  height: 50px;
+  background: #f36870;
+  color: #fff;
   border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#gate-form button:hover {
+  background: #e55960;
+}
+
+#gate-form button:disabled {
+  background: #d1d5db;
+  cursor: not-allowed;
+}
+
+#gate-error {
+  color: #ef4444;
+  font-size: 13px;
+  min-height: 20px;
 }
 
 #email-gate-card .gate-privacy {
   font-size: 12px;
   color: #9ca3af;
-  margin-top: 14px;
+  margin-top: 16px;
   line-height: 1.5;
 }
 
@@ -288,45 +325,21 @@ body {
 
 </style>
 
-<!-- ============ EMAIL GATE OVERLAY (HighLevel native form) ============ -->
+<!-- ============ EMAIL GATE OVERLAY ============ -->
+<!-- This is VISIBLE by default via CSS. JS hides it for returning users. -->
 <div id="email-gate-overlay">
   <div id="email-gate-card">
     <h2>Welcome to the HALO Directory</h2>
     <p class="gate-subtitle">
-      Enter your info below to unlock access to our full practitioner directory.
+      Enter your email below to unlock access to our full practitioner directory.
     </p>
 
-    <!-- HighLevel Embedded Form
-         ─────────────────────────────────────────────
-         SETUP:
-         1. In HighLevel go to Sites → Forms → Create/Edit a form
-         2. Add the fields you want (Email is required, plus Name, Phone, etc.)
-         3. Click "Integrate Form" → "Embed" and copy ONLY the form ID
-         4. Replace YOUR_FORM_ID below (both in the iframe src and the
-            data attributes) with your actual form ID
-         5. Replace YOUR_LOCATION_DOMAIN with your HighLevel location
-            domain (e.g. "link.yourdomain.com" or "link.msgsndr.com")
-    -->
-    <div class="hl-form-wrapper">
-      <iframe
-        src="https://YOUR_LOCATION_DOMAIN/widget/form/YOUR_FORM_ID"
-        id="inline-YOUR_FORM_ID"
-        data-layout="{'id':'INLINE'}"
-        data-trigger-type="alwaysShow"
-        data-trigger-value=""
-        data-activation-type="alwaysActivated"
-        data-activation-value=""
-        data-deactivation-type="neverDeactivate"
-        data-deactivation-value=""
-        data-form-name="HALO Directory Access"
-        data-height="400"
-        data-layout-iframe-id="inline-YOUR_FORM_ID"
-        data-form-id="YOUR_FORM_ID"
-        title="HALO Directory Access"
-        style="width:100%;height:400px;border:none;">
-      </iframe>
-      <script src="https://YOUR_LOCATION_DOMAIN/js/form_embed.js"></script>
-    </div>
+    <form id="gate-form" onsubmit="return handleGateSubmit(event)">
+      <input type="text"  id="gate-name"  placeholder="Your name" autocomplete="name">
+      <input type="email" id="gate-email" placeholder="Your email" required autocomplete="email">
+      <div id="gate-error"></div>
+      <button type="submit">Unlock the Directory</button>
+    </form>
 
     <p class="gate-privacy">
       We respect your privacy. Your information is used only to connect you with practitioners.
@@ -387,6 +400,17 @@ body {
   "use strict";
 
   /* =========================================
+     CONFIG — Set your GHL webhook URL here
+     =========================================
+     Go to HighLevel → Automation → Workflows → Create Workflow
+     Add a trigger: "Inbound Webhook"
+     Copy the webhook URL and paste it below.
+     This sends the collected name + email into GHL as a new contact.
+     Leave blank to skip (gate still works, just won't push to GHL).
+  */
+  var GHL_WEBHOOK_URL = "";
+
+  /* =========================================
      PRACTITIONER DATA
      ========================================= */
   var practitioners = [
@@ -403,7 +427,7 @@ body {
   ];
 
   /* =========================================
-     EMAIL GATE — HighLevel form listener
+     EMAIL GATE
      ========================================= */
   var STORAGE_KEY = "halo_directory_access";
 
@@ -415,108 +439,63 @@ body {
     }
   }
 
-  function unlockGate() {
-    try {
-      localStorage.setItem(STORAGE_KEY, "true");
-    } catch (e) {
-      /* localStorage unavailable — allow access anyway */
-    }
-
-    /*
-     * 1. Immediately destroy the HighLevel iframe so the thank-you
-     *    screen never gets a chance to render or re-trigger.
-     */
-    var wrapper = document.querySelector(".hl-form-wrapper");
-    if (wrapper) wrapper.innerHTML = "";
-
-    /*
-     * 2. Fade the overlay out, then remove it from the layout entirely.
-     */
+  function dismissOverlay() {
     var overlay = document.getElementById("email-gate-overlay");
-    if (overlay) {
-      overlay.classList.add("hidden");          /* triggers opacity transition */
-      overlay.addEventListener("transitionend", function () {
-        overlay.classList.add("gone");           /* display:none after fade */
-      }, { once: true });
-    }
+    if (overlay) overlay.classList.add("dismissed");
 
     var dir = document.getElementById("healer-directory");
     if (dir) dir.classList.remove("gated");
   }
 
-  function initGate() {
-    if (isGateUnlocked()) {
-      /* Returning user — overlay stays display:none, just clean up */
-      var wrapper = document.querySelector(".hl-form-wrapper");
-      if (wrapper) wrapper.innerHTML = "";
-      var overlay = document.getElementById("email-gate-overlay");
-      if (overlay) overlay.classList.add("gone");
-      var dir = document.getElementById("healer-directory");
-      if (dir) dir.classList.remove("gated");
-    } else {
-      /* New visitor — show the overlay */
-      var overlay = document.getElementById("email-gate-overlay");
-      if (overlay) overlay.style.display = "flex";
-      var dir = document.getElementById("healer-directory");
-      if (dir) dir.classList.add("gated");
+  /* Handle the gate form submit */
+  window.handleGateSubmit = function (e) {
+    e.preventDefault();
+
+    var nameVal  = document.getElementById("gate-name").value.trim();
+    var emailVal = document.getElementById("gate-email").value.trim();
+    var errorEl  = document.getElementById("gate-error");
+
+    /* Basic email check */
+    if (!emailVal || emailVal.indexOf("@") === -1 || emailVal.indexOf(".") === -1) {
+      errorEl.textContent = "Please enter a valid email address.";
+      return false;
     }
+
+    errorEl.textContent = "";
+
+    /* Save to localStorage so returning visitors skip the gate */
+    try {
+      localStorage.setItem(STORAGE_KEY, "true");
+    } catch (ex) { /* proceed anyway */ }
+
+    /* Send to GHL webhook (fire-and-forget) */
+    if (GHL_WEBHOOK_URL) {
+      try {
+        fetch(GHL_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: nameVal,
+            email: emailVal,
+            source: "HALO Healer Directory"
+          })
+        }).catch(function () { /* silently fail — gate still works */ });
+      } catch (ex) { /* fetch not supported — that's fine */ }
+    }
+
+    /* Dismiss the overlay */
+    dismissOverlay();
+    return false;
+  };
+
+  /* On page load: if already unlocked, hide immediately */
+  if (isGateUnlocked()) {
+    dismissOverlay();
+  } else {
+    /* Lock the directory behind the gate */
+    var dir = document.getElementById("healer-directory");
+    if (dir) dir.classList.add("gated");
   }
-
-  /*
-   * Listen for HighLevel form submission.
-   * When a HighLevel embedded form is submitted, form_embed.js posts
-   * a message to the parent window. We detect that message and unlock
-   * the directory.
-   *
-   * Known HighLevel postMessage patterns:
-   *   - ["set-sticky-contacts", ...]   (primary — observed in production)
-   *   - { type: "form:submit", ... }
-   *   - { formId: "...", ... }
-   *   - A string containing "form_submitted" or the form ID
-   *
-   * The listener below handles all of these variants.
-   */
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-    if (isGateUnlocked()) return;
-
-    /* Only trust messages from the HighLevel form embed domains.
-       Ignore noisy postMessages from GHL builder, Google, etc. */
-    var origin = event.origin || "";
-    if (origin.indexOf("leadconnectorhq.com") === -1 &&
-        origin.indexOf("msgsndr.com") === -1) {
-      return;
-    }
-
-    var d = event.data;
-    var isFormSubmit = false;
-
-    if (typeof d === "object") {
-      /* HighLevel sends ["set-sticky-contacts", ...] after a form submit */
-      if (Array.isArray(d) && d[0] === "set-sticky-contacts") {
-        isFormSubmit = true;
-      }
-      /* HighLevel may also send { type: "form:submit" } or similar */
-      if (d.type && typeof d.type === "string" && d.type.toLowerCase().indexOf("form") !== -1 && d.type.toLowerCase().indexOf("submit") !== -1) {
-        isFormSubmit = true;
-      }
-      /* Some versions just include a formId key */
-      if (d.formId || d.form_id || d.formSubmitted) {
-        isFormSubmit = true;
-      }
-    }
-
-    if (typeof d === "string") {
-      var lower = d.toLowerCase();
-      if (lower.indexOf("form_submitted") !== -1 || lower.indexOf("form:submit") !== -1 || lower.indexOf("set-sticky-contacts") !== -1) {
-        isFormSubmit = true;
-      }
-    }
-
-    if (isFormSubmit) {
-      unlockGate();
-    }
-  });
 
   /* =========================================
      HAVERSINE DISTANCE
@@ -650,9 +629,8 @@ body {
      ========================================= */
   window.browseCategory = function (category) {
     if (!isGateUnlocked()) {
-      /* Scroll to the gate so user sees the form */
-      var overlay = document.getElementById("email-gate-overlay");
-      if (overlay) overlay.scrollIntoView({ behavior: "smooth" });
+      /* Scroll up so user sees the gate overlay */
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
@@ -664,11 +642,6 @@ body {
     var dir = document.getElementById("healer-directory");
     if (dir) dir.scrollIntoView({ behavior: "smooth" });
   };
-
-  /* =========================================
-     INIT
-     ========================================= */
-  initGate();
 
 })();
 </script>
