@@ -37,7 +37,7 @@ body {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.55);
-  display: flex;
+  display: none;            /* hidden until JS decides to show it */
   align-items: center;
   justify-content: center;
   z-index: 9999;
@@ -446,8 +446,17 @@ body {
 
   function initGate() {
     if (isGateUnlocked()) {
-      unlockGate();
+      /* Returning user — overlay stays display:none, just clean up */
+      var wrapper = document.querySelector(".hl-form-wrapper");
+      if (wrapper) wrapper.innerHTML = "";
+      var overlay = document.getElementById("email-gate-overlay");
+      if (overlay) overlay.classList.add("gone");
+      var dir = document.getElementById("healer-directory");
+      if (dir) dir.classList.remove("gated");
     } else {
+      /* New visitor — show the overlay */
+      var overlay = document.getElementById("email-gate-overlay");
+      if (overlay) overlay.style.display = "flex";
       var dir = document.getElementById("healer-directory");
       if (dir) dir.classList.add("gated");
     }
@@ -469,6 +478,15 @@ body {
    */
   window.addEventListener("message", function (event) {
     if (!event.data) return;
+    if (isGateUnlocked()) return;
+
+    /* Only trust messages from the HighLevel form embed domains.
+       Ignore noisy postMessages from GHL builder, Google, etc. */
+    var origin = event.origin || "";
+    if (origin.indexOf("leadconnectorhq.com") === -1 &&
+        origin.indexOf("msgsndr.com") === -1) {
+      return;
+    }
 
     var d = event.data;
     var isFormSubmit = false;
