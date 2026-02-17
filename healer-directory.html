@@ -1,0 +1,691 @@
+<!-- ============================================================
+     CODE BLOCK 1 — HEALER DIRECTORY (Search + Results + Email Gate)
+     ============================================================ -->
+<div id="healer-directory">
+
+<style>
+
+/* ================================
+   LOAD SOLEN FONTS (declared once)
+================================ */
+@font-face {
+  font-family: 'Solen';
+  src: url('https://storage.googleapis.com/msgsndr/plyHsdKhGjTrstsO1cyh/media/69939c181eb3cf3b69ddb22b.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Solen';
+  src: url('https://storage.googleapis.com/msgsndr/plyHsdKhGjTrstsO1cyh/media/69939c1ddcdadb45813f5b55.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+body {
+  font-family: 'Solen', system-ui, sans-serif;
+  font-weight: 300;
+  background: #f5f7fa;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ================================
+   EMAIL GATE OVERLAY
+================================ */
+#email-gate-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+#email-gate-overlay.hidden {
+  display: none;
+}
+
+#email-gate-form {
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 40px 36px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  text-align: center;
+}
+
+#email-gate-form h2 {
+  font-family: 'Solen', serif;
+  font-weight: 700;
+  font-size: 24px;
+  margin: 0 0 8px;
+  color: #111827;
+}
+
+#email-gate-form .gate-subtitle {
+  font-family: 'Solen', sans-serif;
+  font-weight: 300;
+  font-size: 15px;
+  color: #6b7280;
+  margin: 0 0 28px;
+  line-height: 1.5;
+}
+
+#email-gate-form .gate-field {
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+#email-gate-form .gate-field label {
+  font-family: 'Solen', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  display: block;
+  margin-bottom: 6px;
+  color: #374151;
+}
+
+#email-gate-form .gate-field input {
+  font-family: 'Solen', sans-serif;
+  font-weight: 300;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+#email-gate-form .gate-field input:focus {
+  outline: none;
+  border-color: #f36870;
+}
+
+#email-gate-form .gate-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin-top: 4px;
+  display: none;
+}
+
+#email-gate-form .gate-submit {
+  font-family: 'Solen', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.6px;
+  background: #f36870;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 32px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 8px;
+  transition: background 0.2s;
+}
+
+#email-gate-form .gate-submit:hover {
+  background: #e55960;
+}
+
+#email-gate-form .gate-submit:disabled {
+  background: #d1d5db;
+  cursor: not-allowed;
+}
+
+#email-gate-form .gate-privacy {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 14px;
+  line-height: 1.5;
+}
+
+/* ================================
+   DIRECTORY LAYOUT
+================================ */
+#healer-directory {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+/* Blur the directory until the user is gated */
+#healer-directory.gated .filters,
+#healer-directory.gated .results {
+  filter: blur(6px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: block;
+}
+
+#healer-directory select,
+#healer-directory input {
+  font-family: 'Solen', sans-serif;
+  font-weight: 300;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#healer-directory button.search-btn {
+  font-family: 'Solen', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  background: #f36870;
+  color: #fff;
+  border: none;
+  border-radius: 25px;
+  padding: 12px;
+  cursor: pointer;
+  margin-top: 22px;
+  transition: background 0.2s;
+}
+
+#healer-directory button.search-btn:hover {
+  background: #e55960;
+}
+
+#healer-directory button.search-btn:disabled {
+  background: #d1d5db;
+  cursor: not-allowed;
+}
+
+/* ================================
+   RESULTS + CARDS
+================================ */
+.results {
+  display: grid;
+  gap: 20px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.card strong {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.location {
+  font-size: 13px;
+  color: #6b7280;
+  margin-top: 4px;
+  font-weight: 300;
+}
+
+.avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  flex-shrink: 0;
+}
+
+.description {
+  margin: 10px 0;
+  font-weight: 300;
+}
+
+.badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.energyhealing { background: #3b82f6; }
+.somaticwork  { background: #10b981; }
+.breathwork   { background: #8b5cf6; }
+.reiki        { background: #f59e0b; }
+.coaching     { background: #ec4899; }
+
+.verified {
+  display: inline-block;
+  background: #16a34a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-top: 6px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.actions a {
+  font-family: 'Solen', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #0ea5e9;
+  color: #fff;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.actions a:hover {
+  background: #0284c7;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+@media (max-width: 600px) {
+  .card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  #email-gate-form {
+    padding: 28px 20px;
+  }
+}
+
+</style>
+
+<!-- ============ EMAIL GATE OVERLAY ============ -->
+<div id="email-gate-overlay">
+  <div id="email-gate-form">
+    <h2>Welcome to the HALO Directory</h2>
+    <p class="gate-subtitle">
+      Enter your info below to unlock access to our full practitioner directory.
+    </p>
+
+    <div class="gate-field">
+      <label for="gate-first-name">First Name <span style="color:#dc2626;">*</span></label>
+      <input type="text" id="gate-first-name" placeholder="Jane" required>
+    </div>
+
+    <div class="gate-field">
+      <label for="gate-last-name">Last Name</label>
+      <input type="text" id="gate-last-name" placeholder="Doe">
+    </div>
+
+    <div class="gate-field">
+      <label for="gate-email">Email Address <span style="color:#dc2626;">*</span></label>
+      <input type="email" id="gate-email" placeholder="jane@example.com" required>
+      <div class="gate-error" id="gate-email-error">Please enter a valid email address.</div>
+    </div>
+
+    <div class="gate-field">
+      <label for="gate-phone">Phone <span style="font-weight:300;color:#9ca3af;">(optional)</span></label>
+      <input type="tel" id="gate-phone" placeholder="(555) 123-4567">
+    </div>
+
+    <button class="gate-submit" id="gate-submit-btn" onclick="submitEmailGate()">
+      Unlock the Directory
+    </button>
+
+    <p class="gate-privacy">
+      We respect your privacy. Your information is used only to connect you with practitioners.
+    </p>
+  </div>
+</div>
+
+<!-- ============ SEARCH FILTERS ============ -->
+<div class="filters">
+  <div class="field">
+    <label>Modality</label>
+    <select id="modality">
+      <option value="">Select</option>
+      <option>Energy Healing</option>
+      <option>Somatic Work</option>
+      <option>Breathwork</option>
+      <option>Reiki</option>
+      <option>Coaching</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Zip Code</label>
+    <input id="zip" placeholder="Zip code">
+  </div>
+
+  <div class="field">
+    <label>Distance</label>
+    <select id="radius">
+      <option value="">Any</option>
+      <option value="5">5 miles</option>
+      <option value="10">10 miles</option>
+      <option value="25">25 miles</option>
+      <option value="50">50 miles</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Session</label>
+    <select id="session">
+      <option value="">Any</option>
+      <option value="online">Online</option>
+      <option value="inperson">In-Person</option>
+    </select>
+  </div>
+
+  <button class="search-btn" onclick="runSearch()">Search</button>
+</div>
+
+<div id="results" class="results">
+  <p style="opacity:0.6;">Use the filters above and click Search to view practitioners.</p>
+</div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =======================================================
+     CONFIGURATION — Update this with your HighLevel webhook
+     ======================================================= */
+  var HIGHLEVEL_WEBHOOK_URL = "YOUR_HIGHLEVEL_WEBHOOK_URL_HERE";
+  // Example: "https://services.leadconnectorhq.com/hooks/xxxxxxx"
+  // Create this in HighLevel → Automations → Workflows → Add Trigger → Webhook
+
+  /* =========================================
+     PRACTITIONER DATA
+     ========================================= */
+  var practitioners = [
+    { name:"Amaya Rivera, CHT", zip:"94110", lat:37.7489, lng:-122.4158, modalities:["Energy Healing","Somatic Work","Breathwork"], session:"online", verified:true, image:"https://via.placeholder.com/150", description:"Somatic and energy-based support for anxiety and burnout.", website:"https://example.com", googleReviews:"https://google.com", email:"amaya@example.com" },
+    { name:"Noah Chen, LMHC", zip:"78701", lat:30.2711, lng:-97.7437, modalities:["Somatic Work","Coaching"], session:"online", verified:true, image:"https://via.placeholder.com/150", description:"Somatic-based coaching for emotional regulation.", website:"https://example.com", googleReviews:"", email:"noah@example.com" },
+    { name:"Lena Torres, RMT", zip:"10001", lat:40.7506, lng:-73.9970, modalities:["Reiki","Energy Healing"], session:"inperson", verified:true, image:"https://via.placeholder.com/150", description:"Gentle energy work for stress and sleep restoration.", website:"https://example.com", googleReviews:"", email:"lena@example.com" },
+    { name:"Ethan Brooks", zip:"80202", lat:39.7527, lng:-104.9992, modalities:["Breathwork","Coaching"], session:"online", verified:true, image:"https://via.placeholder.com/150", description:"Transformational breathwork and performance coaching.", website:"https://example.com", googleReviews:"", email:"ethan@example.com" },
+    { name:"Sophia Patel", zip:"60601", lat:41.8853, lng:-87.6229, modalities:["Somatic Work","Energy Healing"], session:"inperson", verified:true, image:"https://via.placeholder.com/150", description:"Trauma-informed somatic healing sessions.", website:"https://example.com", googleReviews:"", email:"sophia@example.com" },
+    { name:"Marcus Lee", zip:"98101", lat:47.6101, lng:-122.3364, modalities:["Reiki"], session:"online", verified:true, image:"https://via.placeholder.com/150", description:"Distance Reiki sessions for emotional balance.", website:"https://example.com", googleReviews:"", email:"marcus@example.com" },
+    { name:"Ava Richardson", zip:"30303", lat:33.7520, lng:-84.3900, modalities:["Coaching","Breathwork"], session:"inperson", verified:true, image:"https://via.placeholder.com/150", description:"Emotional mastery and nervous system coaching.", website:"https://example.com", googleReviews:"", email:"ava@example.com" },
+    { name:"Daniel Kim", zip:"85004", lat:33.4515, lng:-112.0730, modalities:["Energy Healing"], session:"online", verified:true, image:"https://via.placeholder.com/150", description:"Chakra-based healing for burnout recovery.", website:"https://example.com", googleReviews:"", email:"daniel@example.com" },
+    { name:"Maya Alvarez", zip:"75201", lat:32.7876, lng:-96.7994, modalities:["Somatic Work","Reiki"], session:"inperson", verified:true, image:"https://via.placeholder.com/150", description:"Integrated somatic and Reiki therapy.", website:"https://example.com", googleReviews:"", email:"maya@example.com" },
+    { name:"Owen Carter", zip:"19103", lat:39.9526, lng:-75.1652, modalities:["Coaching"], session:"online", verified:true, image:"https://via.placeholder.com/150", description:"Clarity coaching for life transitions.", website:"https://example.com", googleReviews:"", email:"owen@example.com" }
+  ];
+
+  /* =========================================
+     EMAIL GATE LOGIC
+     ========================================= */
+  var STORAGE_KEY = "halo_directory_access";
+
+  function isGateUnlocked() {
+    try {
+      return localStorage.getItem(STORAGE_KEY) === "true";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function unlockGate() {
+    try {
+      localStorage.setItem(STORAGE_KEY, "true");
+    } catch (e) {
+      /* localStorage unavailable — allow access anyway */
+    }
+    var overlay = document.getElementById("email-gate-overlay");
+    if (overlay) overlay.classList.add("hidden");
+    var dir = document.getElementById("healer-directory");
+    if (dir) dir.classList.remove("gated");
+  }
+
+  function initGate() {
+    if (isGateUnlocked()) {
+      unlockGate();
+    } else {
+      var dir = document.getElementById("healer-directory");
+      if (dir) dir.classList.add("gated");
+    }
+  }
+
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  window.submitEmailGate = function () {
+    var firstName = document.getElementById("gate-first-name").value.trim();
+    var lastName = document.getElementById("gate-last-name").value.trim();
+    var email = document.getElementById("gate-email").value.trim();
+    var phone = document.getElementById("gate-phone").value.trim();
+    var errorEl = document.getElementById("gate-email-error");
+    var submitBtn = document.getElementById("gate-submit-btn");
+
+    /* Validate required fields */
+    if (!firstName) {
+      document.getElementById("gate-first-name").focus();
+      return;
+    }
+
+    if (!email || !validateEmail(email)) {
+      errorEl.style.display = "block";
+      document.getElementById("gate-email").focus();
+      return;
+    }
+    errorEl.style.display = "none";
+
+    /* Disable button while submitting */
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting…";
+
+    /* Build payload for HighLevel webhook */
+    var payload = {
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      phone: phone,
+      source: "HALO Healer Directory",
+      tags: ["directory-user"]
+    };
+
+    /* Send to HighLevel webhook */
+    if (HIGHLEVEL_WEBHOOK_URL && HIGHLEVEL_WEBHOOK_URL !== "YOUR_HIGHLEVEL_WEBHOOK_URL_HERE") {
+      fetch(HIGHLEVEL_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(function () { unlockGate(); })
+      .catch(function () {
+        /* If the webhook fails, still grant access so the user isn't blocked */
+        console.warn("HighLevel webhook failed — granting access anyway.");
+        unlockGate();
+      });
+    } else {
+      /* No webhook configured — log to console and grant access */
+      console.log("Email gate submission (no webhook configured):", payload);
+      unlockGate();
+    }
+  };
+
+  /* =========================================
+     HAVERSINE DISTANCE
+     ========================================= */
+  function milesBetween(lat1, lng1, lat2, lng2) {
+    var R = 3958.8;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLon = (lng2 - lng1) * Math.PI / 180;
+    var a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  /* =========================================
+     ZIP → COORDINATES (Nominatim)
+     ========================================= */
+  function zipToCoords(zip) {
+    return fetch("https://nominatim.openstreetmap.org/search?format=json&countrycodes=us&postalcode=" + encodeURIComponent(zip), {
+      headers: { "User-Agent": "HALOHealerDirectory/1.0" }
+    })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      if (!data || !data[0]) return null;
+      return { lat: +data[0].lat, lng: +data[0].lon };
+    });
+  }
+
+  /* =========================================
+     SANITIZE TEXT (prevent XSS)
+     ========================================= */
+  function esc(str) {
+    var div = document.createElement("div");
+    div.appendChild(document.createTextNode(str || ""));
+    return div.innerHTML;
+  }
+
+  /* =========================================
+     SEARCH
+     ========================================= */
+  window.runSearch = function () {
+    if (!isGateUnlocked()) return;
+
+    var modality = document.getElementById("modality").value;
+    var zip = document.getElementById("zip").value.trim();
+    var radius = parseFloat(document.getElementById("radius").value);
+    var session = document.getElementById("session").value;
+    var resultsEl = document.getElementById("results");
+
+    if (radius && !zip) {
+      resultsEl.innerHTML = "<p>Please enter a ZIP code for radius search.</p>";
+      return;
+    }
+
+    /* Show loading state */
+    resultsEl.innerHTML = "<p style='opacity:0.6;'>Searching…</p>";
+
+    var searchAfterCoords = function (userCoords) {
+      var matches = practitioners.filter(function (p) {
+        if (modality && p.modalities.indexOf(modality) === -1) return false;
+        if (session && p.session !== session) return false;
+        if (radius && userCoords) {
+          if (milesBetween(userCoords.lat, userCoords.lng, p.lat, p.lng) > radius) return false;
+        }
+        return true;
+      });
+      render(matches);
+    };
+
+    if (zip) {
+      zipToCoords(zip).then(function (coords) {
+        if (!coords) {
+          resultsEl.innerHTML = "<p>Could not find that ZIP code. Please try again.</p>";
+          return;
+        }
+        searchAfterCoords(coords);
+      }).catch(function () {
+        resultsEl.innerHTML = "<p>Geocoding service unavailable. Please try again later.</p>";
+      });
+    } else {
+      searchAfterCoords(null);
+    }
+  };
+
+  /* =========================================
+     RENDER RESULTS
+     ========================================= */
+  function render(list) {
+    var el = document.getElementById("results");
+
+    if (!list.length) {
+      el.innerHTML = "<p>No matches found. Try adjusting your filters.</p>";
+      return;
+    }
+
+    el.innerHTML = list.map(function (p) {
+      var pills = p.modalities.map(function (m) {
+        var cls = m.toLowerCase().replace(/\s/g, "");
+        return '<span class="pill ' + esc(cls) + '">' + esc(m) + '</span>';
+      }).join("");
+
+      var actions = "";
+      if (p.website) actions += '<a href="' + esc(p.website) + '" target="_blank" rel="noopener">Visit Website</a>';
+      if (p.googleReviews) actions += '<a href="' + esc(p.googleReviews) + '" target="_blank" rel="noopener">Google Reviews</a>';
+      if (p.email) actions += '<a href="mailto:' + esc(p.email) + '">Contact</a>';
+
+      return (
+        '<div class="card">' +
+          '<div class="avatar" style="background-image:url(\'' + esc(p.image) + '\')"></div>' +
+          '<div>' +
+            '<strong>' + esc(p.name) + '</strong>' +
+            '<div class="location">ZIP: ' + esc(p.zip) + '</div>' +
+            (p.verified ? '<div class="verified">&#10003; HALO Verified</div>' : '') +
+            '<p class="description">' + esc(p.description) + '</p>' +
+            '<div class="badges">' + pills + '</div>' +
+            '<div class="actions">' + actions + '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+  }
+
+  /* =========================================
+     BROWSE BY CATEGORY (called from Block 2)
+     ========================================= */
+  window.browseCategory = function (category) {
+    if (!isGateUnlocked()) {
+      /* Scroll to the gate so user sees the form */
+      var overlay = document.getElementById("email-gate-overlay");
+      if (overlay) overlay.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    var matches = practitioners.filter(function (p) {
+      return p.modalities.indexOf(category) !== -1;
+    });
+    render(matches);
+
+    var dir = document.getElementById("healer-directory");
+    if (dir) dir.scrollIntoView({ behavior: "smooth" });
+  };
+
+  /* =========================================
+     INIT
+     ========================================= */
+  initGate();
+
+})();
+</script>
