@@ -460,6 +460,7 @@ body {
    * the directory.
    *
    * Known HighLevel postMessage patterns:
+   *   - ["set-sticky-contacts", ...]   (primary — observed in production)
    *   - { type: "form:submit", ... }
    *   - { formId: "...", ... }
    *   - A string containing "form_submitted" or the form ID
@@ -473,7 +474,11 @@ body {
     var isFormSubmit = false;
 
     if (typeof d === "object") {
-      /* HighLevel typically sends { type: "form:submit" } or similar */
+      /* HighLevel sends ["set-sticky-contacts", ...] after a form submit */
+      if (Array.isArray(d) && d[0] === "set-sticky-contacts") {
+        isFormSubmit = true;
+      }
+      /* HighLevel may also send { type: "form:submit" } or similar */
       if (d.type && typeof d.type === "string" && d.type.toLowerCase().indexOf("form") !== -1 && d.type.toLowerCase().indexOf("submit") !== -1) {
         isFormSubmit = true;
       }
@@ -485,7 +490,7 @@ body {
 
     if (typeof d === "string") {
       var lower = d.toLowerCase();
-      if (lower.indexOf("form_submitted") !== -1 || lower.indexOf("form:submit") !== -1) {
+      if (lower.indexOf("form_submitted") !== -1 || lower.indexOf("form:submit") !== -1 || lower.indexOf("set-sticky-contacts") !== -1) {
         isFormSubmit = true;
       }
     }
