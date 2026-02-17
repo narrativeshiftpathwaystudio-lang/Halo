@@ -45,6 +45,13 @@ body {
 }
 
 #email-gate-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* After the fade finishes, fully remove from layout */
+#email-gate-overlay.gone {
   display: none;
 }
 
@@ -414,8 +421,25 @@ body {
     } catch (e) {
       /* localStorage unavailable — allow access anyway */
     }
+
+    /*
+     * 1. Immediately destroy the HighLevel iframe so the thank-you
+     *    screen never gets a chance to render or re-trigger.
+     */
+    var wrapper = document.querySelector(".hl-form-wrapper");
+    if (wrapper) wrapper.innerHTML = "";
+
+    /*
+     * 2. Fade the overlay out, then remove it from the layout entirely.
+     */
     var overlay = document.getElementById("email-gate-overlay");
-    if (overlay) overlay.classList.add("hidden");
+    if (overlay) {
+      overlay.classList.add("hidden");          /* triggers opacity transition */
+      overlay.addEventListener("transitionend", function () {
+        overlay.classList.add("gone");           /* display:none after fade */
+      }, { once: true });
+    }
+
     var dir = document.getElementById("healer-directory");
     if (dir) dir.classList.remove("gated");
   }
