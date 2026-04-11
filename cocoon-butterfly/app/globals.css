@@ -1,0 +1,296 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   CUSTOM PROPERTIES
+   ============================================================ */
+:root {
+  --navy: #0B1F3A;
+  --emerald: #1F7A6C;
+  --gold: #D4AF37;
+  --white: #FFFFFF;
+
+  /* Glass card base */
+  --glass-bg: rgba(11, 31, 58, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.08);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--navy);
+  color: var(--white);
+  font-family: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(11, 31, 58, 0.8);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.3);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.5);
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.font-serif {
+  font-family: "Cormorant Garamond", "Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
+}
+
+/* ============================================================
+   GLASS MORPHISM UTILITIES
+   ============================================================ */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ============================================================
+   GRADIENT BACKGROUNDS
+   ============================================================ */
+.bg-journey {
+  background: linear-gradient(
+    160deg,
+    #0B1F3A 0%,
+    #0d2430 35%,
+    #0e2d2a 65%,
+    #1a4a3e 100%
+  );
+}
+
+.bg-stage-hero {
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(31, 122, 108, 0.15) 0%,
+    transparent 60%
+  ),
+  linear-gradient(180deg, #0B1F3A 0%, #061425 100%);
+}
+
+/* ============================================================
+   GOLD TEXT EFFECT
+   ============================================================ */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #D4AF37 0%, #f0d060 50%, #D4AF37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% auto;
+}
+
+.text-gold-gradient-animate {
+  background: linear-gradient(135deg, #D4AF37 0%, #f0d060 40%, #b8941f 60%, #D4AF37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 300% auto;
+  animation: shimmer 4s linear infinite;
+}
+
+/* ============================================================
+   DIVIDERS
+   ============================================================ */
+.divider-gold {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212,175,55,0.4), transparent);
+}
+
+.divider-subtle {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+}
+
+/* ============================================================
+   STAGE STATUS GLOW
+   ============================================================ */
+.stage-glow-complete {
+  box-shadow:
+    0 0 20px rgba(212, 175, 55, 0.2),
+    0 0 60px rgba(212, 175, 55, 0.05),
+    inset 0 1px 0 rgba(212, 175, 55, 0.1);
+}
+
+.stage-glow-active {
+  box-shadow:
+    0 0 20px rgba(31, 122, 108, 0.25),
+    0 0 60px rgba(31, 122, 108, 0.08),
+    inset 0 1px 0 rgba(31, 122, 108, 0.15);
+}
+
+/* ============================================================
+   COMPLETION ANIMATION (Stage 9 / Rebirth)
+   ============================================================ */
+@keyframes rebirthPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.rebirth-entrance {
+  animation: rebirthPulse 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Radiating rings on full completion */
+@keyframes ring-expand {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.completion-ring {
+  animation: ring-expand 2s ease-out infinite;
+}
+
+/* ============================================================
+   JOURNAL TEXTAREA
+   ============================================================ */
+.journal-textarea {
+  background: rgba(11, 31, 58, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: vertical;
+  line-height: 1.75;
+}
+
+.journal-textarea:focus {
+  outline: none;
+  border-color: rgba(212, 175, 55, 0.4);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.05), 0 0 20px rgba(212, 175, 55, 0.08);
+}
+
+.journal-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+/* ============================================================
+   BUTTON STYLES
+   ============================================================ */
+.btn-gold {
+  background: linear-gradient(135deg, #b8941f 0%, #D4AF37 50%, #b8941f 100%);
+  background-size: 200% auto;
+  color: #0B1F3A;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+}
+
+.btn-gold:hover {
+  background-position: right center;
+  box-shadow: 0 6px 25px rgba(212, 175, 55, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-gold:active {
+  transform: translateY(0);
+}
+
+.btn-gold:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.2s ease;
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ============================================================
+   PHASE BADGE
+   ============================================================ */
+.phase-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.phase-badge-1 {
+  background: rgba(31, 122, 108, 0.15);
+  border: 1px solid rgba(31, 122, 108, 0.3);
+  color: rgba(31, 200, 180, 0.8);
+}
+
+.phase-badge-2 {
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  color: rgba(212, 175, 55, 0.8);
+}
+
+.phase-badge-3 {
+  background: rgba(180, 130, 255, 0.1);
+  border: 1px solid rgba(180, 130, 255, 0.2);
+  color: rgba(200, 160, 255, 0.8);
+}
+
+/* ============================================================
+   SHIMMER ANIMATION
+   ============================================================ */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* ============================================================
+   SELECTION COLOR
+   ============================================================ */
+::selection {
+  background: rgba(212, 175, 55, 0.25);
+  color: white;
+}
